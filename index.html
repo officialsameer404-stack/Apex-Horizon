@@ -1416,7 +1416,25 @@ const L3=(()=>{
  const R1=i=>{const v=Math.sin(i*127.1+n0++)*43758.5;return v-Math.floor(v)};let n0=1;
  const span=z-3400,N=MOBILE?320:600,flat=c=>new T.MeshLambertMaterial({color:C(c),flatShading:true});
  many(new T.IcosahedronGeometry(1,1),new T.MeshLambertMaterial({color:C(0xffffff),emissive:C(0x6a6470)}),N,(d,i)=>{d.position.set((R1(i)-.5)*1100,185+R1(i)*18,3600+R1(i)*(span+400));d.scale.set(35+R1(i)*50,9+R1(i)*10,30+R1(i)*45)});
- for(const[c,k]of[[0x59627a,1],[0xf2f4fa,.28]])many(new T.ConeGeometry(1,1,7),flat(c),56,(d,i)=>{n0=500+i*9;const h=270+R1(i)*150,px=(i%2?1:-1)*(420+R1(i)*260),r=130+R1(i)*80;d.position.set(px,h*(1-k/2),3600+Math.floor(i/2)*span/27);d.scale.set(r*k*1.02,h*k,r*k*1.02)});
+ /* Level 3 peaks: one surface each (snow is painted on, so nothing flickers) and spaced so tops never cut into each other */
+ {const SEG=MOBILE?44:64,RINGS=MOBILE?20:30;
+  const peak=seed=>{const P=[],Col=[],I=[],rock=C(0x59627a),dark=C(0x3b4054),warm=C(0x776e72),snow=C(0xf4f6fc),shade=C(0xc3cee4);
+   const wave=(a,t)=>Math.sin(a*3+seed+t*4)*.5+Math.sin(a*7+seed*2.3-t*9)*.3+Math.sin(a*13+seed*4.1+t*17)*.2;
+   const at=(j,i)=>{const t=j/RINGS,a=i/SEG*Math.PI*2,w=wave(a,t),ridge=1-Math.abs(Math.sin(a*4+seed+Math.sin(t*6+seed)*.8)),
+     r=Math.pow(1-t,1.15)*(.82+.22*ridge+.1*w),y=Math.max(0,t+(j&&j<RINGS?.028*wave(a*2+1.7,t*3)+.025*ridge*(1-t):0));
+     return{v:[Math.cos(a)*r,y,Math.sin(a)*r],t,w,ridge,a}};
+   for(let j=0;j<=RINGS;j++)for(let i=0;i<=SEG;i++){const q=at(j,i%SEG);P.push(...q.v);
+    const line=.64+.09*wave(q.a*2+seed,.3)-.07*(1-q.ridge),c=new T.Color();
+    if(q.t>line)c.copy(snow).lerp(shade,Math.max(0,.6-q.ridge));
+    else c.copy(rock).lerp(dark,Math.max(0,1-q.ridge*1.6)).lerp(warm,Math.max(0,Math.sin(q.t*34+q.w*3))*.45);
+    Col.push(c.r,c.g,c.b)}
+   for(let j=0;j<RINGS;j++)for(let i=0;i<SEG;i++){const u=j*(SEG+1)+i,v=u+SEG+1;I.push(u,v,u+1,u+1,v,v+1)}
+   let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(Col,3));g.setIndex(I);
+   g=g.toNonIndexed();g.computeVertexNormals();return g};
+  const rock=new T.MeshLambertMaterial({vertexColors:true,flatShading:true}),per=Math.max(3,Math.round((span+400)/400)),gap=(span+400)/per;
+  for(let v=0;v<4;v++){const side=v%2?1:-1,far=v>1,n=per;
+   many(peak(v*1.9+1),rock,n,(d,i)=>{n0=500+v*97+i*9;const h=(far?230:280)+R1(i)*130,r=Math.min(gap*.5,165+R1(i+1)*40);
+    d.position.set(side*((far?900:500)+R1(i+2)*90),0,3500+(i+(far?1:.5))*gap);d.rotation.y=R1(i+3)*6.28;d.scale.set(r,h,r)})}}
  /* finish gantry */
  const cn=canvas(512,64,g=>{g.fillStyle='#17181c';g.fillRect(0,0,512,64);g.fillStyle='#ffd23f';g.font='900 48px system-ui';g.textAlign='center';g.fillText('FINISH',256,49)});
  for(const k of[-1,1])box(.8,10,.8,steel,x+k*7.6,y+5,finish,root);
